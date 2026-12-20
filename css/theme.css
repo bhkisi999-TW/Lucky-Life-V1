@@ -1,0 +1,474 @@
+/* 主視覺：極光背景、毛玻璃、字體、漸層文字、按壓回饋
+   負責人：主視覺。只改自己負責的檔案；要改別人的檔案，先在 PR 裡說明。 */
+
+/* 字體方案 A：圓潤現代（標題昭源圓體、數字 Outfit、內文 Noto Sans TC） */
+:root {
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-head: "Chiron GoRound TC", var(--font-body);
+  --font-num: "Outfit", var(--font-body);
+  font-family: var(--font-body);
+}
+h1, h2, h3, .brand strong, .kicker, .btn, .chip span, .nav a { font-family: var(--font-head); }
+.hero h1, .page-head h1 { font-weight: 900; letter-spacing: -.01em; }
+#header-coins, .wallet-total strong, .reward b, .price-flow, .ledger-positive, .ledger-negative, .coin { font-family: var(--font-num); font-weight: 800; }
+body, p, .body, input, textarea, select { line-height: 1.7; }
+
+/* 按壓回饋：縮小回彈（B）＋星星噴出 */
+.btn, .chip span, .scenario, .nav a, .icon-button, .balance-chip, .brand { transition: transform .25s cubic-bezier(.34, 1.8, .64, 1); }
+.btn:not(:disabled):active, .chip:active span, .scenario:active, .nav a:active, .icon-button:active, .balance-chip:active { transform: scale(.94); transition-duration: .06s; }
+.press-spark { position: fixed; z-index: 1000; pointer-events: none; color: var(--yellow); font-size: 14px; line-height: 1; margin: -7px 0 0 -7px; animation: press-spark .6s ease-out forwards; }
+.press-spark:nth-child(even) { color: var(--lavender); }
+@keyframes press-spark { to { transform: translate(var(--x), var(--y)) scale(.4) rotate(90deg); opacity: 0; } }
+
+/* 深紫黑底色 */
+:root {
+  --bg: #050816; --ink: #ffffff; --muted: rgba(255,255,255,.74); --lavender: #e6e9ff;
+  --navy-ink: #0a1030;
+  --glass: rgba(255,255,255,.08); --glass-hi: rgba(255,255,255,.14); --glass-line: rgba(255,255,255,.2);
+  --glass-blur: blur(18px) saturate(140%);
+}
+html { background: var(--bg) radial-gradient(ellipse 90% 60% at 50% 18%, #1a1530 0%, #0d0b1a 55%, #06050b 100%) fixed; min-height: 100%; }
+body { background: transparent; color: var(--ink); }
+
+/* 文字白色、按鈕白底深字 */
+.hero h1 strong { color: #fff; }
+.hero-copy p, .hero-action .hint, .steps, .scenario small, .resource p, .guide, .footer, .footer p { color: var(--muted); }
+.footer strong { color: #fff; }
+.btn.primary { background: #fff; color: var(--navy-ink); box-shadow: 0 3px 0 rgba(255,255,255,.35); }
+.btn.primary:hover { background: #eef1ff; }
+.btn.primary:disabled, .btn.secondary:disabled { background: rgba(255,255,255,.12); color: rgba(255,255,255,.5); border-color: transparent; box-shadow: none; }
+.id-card b { color: #7ff5df; }
+.steps li::marker { color: #fff; }
+.modal-status { color: #fff; }
+
+/* 共用：表面元素 */
+.header, .hero, .strip-card, .panel, .item-card, .empty, .scenario, .scenario:nth-child(2), .wallet-top, dialog,
+.btn.secondary, .btn.ghost, .tag, .kicker, .block-icon, .balance-chip, .icon-button, .resource, .guide, .id-card,
+input:not([type="radio"]), select, textarea, #toast, .reward, .nav, .nav-x { transition: background .3s, border-color .3s; }
+.header { border-bottom-color: var(--glass-line); }
+.footer { border-top-color: var(--glass-line); }
+.btn.text, .resource a, .report-block a { color: #fff; }
+.tag.limited, .tag.gold, .block-icon.gold, .balance-chip { color: #ffd874; }
+dialog::backdrop { background: rgba(5,8,22,.6); backdrop-filter: blur(4px); }
+
+/* 頁首、導覽列 */
+.header { background: rgba(255,255,255,.06); }
+.nav { background: rgba(255,255,255,.06); }
+@media (max-width: 660px) {
+  .nav {
+    background: linear-gradient(180deg, #211932f5, #100d20fa) padding-box,
+      linear-gradient(100deg, #7fcbd7, #b190e6 48%, #d493bc) border-box;
+    border-top-color: transparent;
+    box-shadow: 0 -4px 16px #0a06198c;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+  }
+  .nav a {
+    border: 1px solid transparent;
+    color: #ded5ef;
+    background: transparent;
+  }
+  .nav a[aria-current="page"] {
+    --nav-accent: var(--kicker-rim, #d1afff);
+    background: linear-gradient(150deg, var(--kicker-fill, #473166), #1a132b) padding-box,
+      linear-gradient(125deg, var(--nav-accent), #a48add80) border-box;
+    box-shadow: inset 0 0 10px color-mix(in srgb, var(--nav-accent) 13%, transparent);
+    color: #fff;
+  }
+  .nav a[aria-current="page"] .ico { color: var(--nav-accent); }
+  .nav a:focus-visible { outline-offset: -3px; }
+}
+@media (max-width: 660px) and (hover: hover) {
+  .nav a:not([aria-current]):hover { background: #ffffff14; }
+}
+@media (max-width: 660px) and (forced-colors: active) {
+  .nav a[aria-current="page"] { border-color: Highlight; }
+}
+:is(.btn.secondary, .tag, .kicker, .block-icon, .balance-chip, .icon-button, .resource, .guide, .id-card, input:not([type="radio"]), select, textarea) { background: var(--glass-hi); border-color: var(--glass-line); color: #fff; }
+
+
+/* 文字遮罩漸變：標題用淡極光彩，價格用香檳金，漸層在字裡慢慢流動 */
+:root {
+  --text-aurora: linear-gradient(100deg, #8ff7e4, #c3b0ff, #ff9ad6, #ffc98a, #8ff7e4, #c3b0ff, #ff9ad6);
+  --text-gold: linear-gradient(100deg, #fff3cf, #ffd874, #ffb347, #fff3cf, #ffd874, #ffb347, #fff3cf);
+}
+.hero h1, .page-head h1, .section h2, .section-head h2,
+.wallet-total strong, .reward b, .price-flow {
+  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent; animation: text-flow 8s linear infinite;
+}
+.hero h1, .page-head h1, .section h2, .section-head h2 { background-image: var(--text-aurora); }
+.wallet-total strong, .reward b, .price-flow { background-image: var(--text-gold); }
+.hero h1 strong { color: transparent; -webkit-text-fill-color: transparent; }
+.section-head h2 { animation-delay: -2s; }
+@keyframes text-flow { to { background-position: 300% 0; } }
+
+/* ===================================================================
+   全站背景：水晶切面＋稜光流線（index.html 的 .backdrop）
+   =================================================================== */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.backdrop .facets { position: absolute; inset: -10%; opacity: .4;
+  background: linear-gradient(115deg, rgba(143,247,228,0) 0%, rgba(143,247,228,.55) 20%, rgba(195,176,255,.55) 40%, rgba(255,154,214,.5) 60%, rgba(255,201,138,.45) 80%, rgba(143,247,228,0) 100%);
+  background-size: 300% 300%; animation: facet-sheen 16s ease-in-out infinite alternate;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='104' viewBox='0 0 120 104'%3E%3Cpath d='M0 0L60 104L120 0M0 0H120M30 52H90M0 104L30 52M120 104L90 52M60 0L30 52M60 0L90 52' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='104' viewBox='0 0 120 104'%3E%3Cpath d='M0 0L60 104L120 0M0 0H120M30 52H90M0 104L30 52M120 104L90 52M60 0L30 52M60 0L90 52' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+  -webkit-mask-size: 120px 104px; mask-size: 120px 104px; }
+.backdrop .fade { position: absolute; inset: 0; background: radial-gradient(ellipse 55% 45% at 50% 40%, rgba(13,11,26,.9), transparent 75%); }
+.backdrop svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.backdrop path { fill: none; stroke: url(#backdrop-grad); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.backdrop .base path { stroke-width: 1.2; stroke-opacity: .28; }
+.backdrop .flow path { stroke-width: 2.4; stroke-opacity: .85; stroke-dasharray: 7 38; animation: backdrop-dash 14s linear infinite; }
+.backdrop .flow path:nth-child(2n) { animation-duration: 18s; animation-direction: reverse; }
+.backdrop .flow path:nth-child(3n) { animation-duration: 22s; }
+.backdrop .spark { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; animation: backdrop-twinkle 3.2s ease-in-out infinite; }
+@keyframes facet-sheen { to { background-position: 100% 100%; } }
+@keyframes backdrop-dash { to { stroke-dashoffset: -90; } }
+@keyframes backdrop-twinkle { 0%, 100% { opacity: .1; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.3); } }
+
+/* ===================================================================
+   水晶卡片：內部 G2 切角水晶＋邊緣 G3 稜鏡彩光
+   每張卡用 --c 決定色調（金＝簽到、紫＝偏好、青＝規則、粉＝AI）
+   =================================================================== */
+:root { --c: #a98bff; }
+.hero { --c: #c08cff; }
+.strip-card:nth-child(1) { --c: #ffc857; }
+.strip-card.checkin-card.is-checked-in { --c: #75b9a9; }
+.strip-card .btn.checkin-action {
+  background: linear-gradient(145deg, #ffe39b, #efb854);
+  border-color: #ffe39b;
+  color: #332109;
+}
+.strip-card .btn.checkin-action:hover { background: #ffe39b; }
+.checkin-status {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 37px;
+  color: #b5eddd;
+  font-size: var(--fs-14);
+  font-weight: 750;
+}
+@media (max-width: 660px) {
+  .checkin-status { grid-column: 1; }
+}
+.strip-card:nth-child(2) { --c: #a98bff; }
+.strip-card:nth-child(3) { --c: #4fe0c8; }
+.scenario:nth-child(1) { --c: #ff7cc8; }
+.scenario:nth-child(2) { --c: #4fe0c8; }
+.item-list > .item-card:nth-child(3n+1) { --c: #ffc857; }
+.item-list > .item-card:nth-child(3n+2) { --c: #4fe0c8; }
+.item-list > .item-card:nth-child(3n) { --c: #a98bff; }
+.wallet-top { --c: #ffc857; }
+
+:is(.hero, .strip-card, .scenario, .scenario:nth-child(2), .scenario:hover, .scenario:nth-child(2):hover, .item-card, .panel, .wallet-top, .empty, :where(dialog) .resource) {
+  --crystal: linear-gradient(118deg, transparent 0 30%, rgba(255,255,255,.10) 30% 31.5%, transparent 31.5% 36%, rgba(255,255,255,.05) 36% 44%, transparent 44%),
+             linear-gradient(180deg, color-mix(in srgb, var(--c) 10%, transparent), color-mix(in srgb, var(--c) 3%, transparent));
+  position: relative; background: var(--crystal); border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 4px rgba(6,5,11,.35), inset 0 0 0 5px color-mix(in srgb, var(--c) 30%, transparent), inset 0 0 24px color-mix(in srgb, var(--c) 22%, transparent), 0 12px 30px rgba(0,0,0,.3);
+}
+:is(.hero, .strip-card, .scenario, .item-card, .panel, .wallet-top, .empty, :where(dialog) .resource)::before,
+.btn.crystal-cta::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 0; opacity: .85;
+  background: conic-gradient(from var(--crystal-border-angle, 210deg), var(--c), #8ff7e4, #c3b0ff, #ff9ad6, #ffc98a, var(--c));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+dialog .resource {
+  border-radius: 17px;
+  padding: 14px 15px;
+}
+/* 試玩與抽選共用的紫晶主按鈕。 */
+@property --crystal-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 210deg;
+}
+.btn.crystal-cta {
+  --c: #bf9af8;
+  position: relative;
+  border-radius: 14px;
+  background:
+    linear-gradient(132deg, #eee0ff26 0 24%, transparent 24% 67%, #c8a7ff1a 67%),
+    linear-gradient(180deg, #64449a, #3e2965);
+  color: #fff8ff;
+  box-shadow: inset 0 1px #f6e8ff55, 0 4px 0 #231532, 0 8px 16px #110a2470;
+}
+.btn.crystal-cta::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 3px;
+  border-block-start: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  transform: rotate(45deg);
+  opacity: .85;
+}
+.btn.crystal-cta:hover:not(:disabled) {
+  background:
+    linear-gradient(132deg, #eee0ff30 0 24%, transparent 24% 67%, #c8a7ff26 67%),
+    linear-gradient(180deg, #7150ae, #493175);
+}
+.btn.crystal-cta:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px #f6e8ff40, 0 2px 0 #231532;
+}
+.btn.crystal-cta:focus-visible {
+  outline: 2px solid #dec8ff;
+  outline-offset: 3px;
+}
+.btn.crystal-cta:disabled {
+  border-color: #5d4c71;
+  background: #30253e;
+  color: #cfc1db;
+  box-shadow: none;
+}
+.btn.crystal-cta:disabled::before { opacity: .25; }
+.btn.crystal-cta:disabled::after { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn.crystal-cta:not(:disabled)::before { animation: cta-edge-flow 6s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.crystal-cta { transition: none; }
+  .btn.crystal-cta:not(:disabled):active { transform: none; }
+}
+@keyframes cta-edge-flow {
+  to { --crystal-border-angle: 570deg; }
+}
+
+/* 彈出視窗：同一套色調，保留模糊讓內容好讀，不加 3D */
+dialog, #toast { background: linear-gradient(118deg, transparent 0 30%, rgba(255,255,255,.07) 30% 31.5%, transparent 31.5%), linear-gradient(180deg, rgba(40,28,72,.92), rgba(18,14,34,.94));
+  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--c) 18%, transparent), 0 21px 70px rgba(5,4,12,.7); }
+
+/* 卡片裡的按鈕、標籤、圖示 */
+:is(.hero, .strip-card, .scenario, .item-card, .panel, .wallet-top, .empty, dialog) :is(.btn.secondary, .btn.ghost, .tag, .kicker) { background: rgba(6,5,11,.6); border-color: color-mix(in srgb, var(--c) 55%, transparent); color: #fff; }
+:is(.hero, .strip-card, .scenario, .item-card, .panel, .wallet-top, .empty, dialog) :is(.tag.gold, .tag.limited) { color: #ffd874; }
+:is(.strip-card, .scenario) .block-icon { border-radius: 50%; color: #fff; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.9), var(--c) 45%, rgba(0,0,0,.2) 100%); box-shadow: 0 0 18px var(--c); }
+:is(.strip-card, .scenario) .block-icon .ico { filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+
+/* 背景繞過文字：字的周圍一圈細細的暗色光暈（漸層字不加，避免變暗） */
+:is(.hero, .strip-card, .scenario, .item-card, .panel, .wallet-top, .empty, .page-head, .footer, .section-head, .section > .hint)
+  :is(h1, h2, h3, h4, p, small, strong, b, span, li, .hint):not(.price-flow):not(.coin):not(.ico) {
+  text-shadow: 0 0 1px rgba(6,5,11,1), 0 0 6px rgba(6,5,11,.95), 0 0 14px rgba(6,5,11,.7); }
+/* 漸層字是透明填色，光暈會透出來讓字變暗，所以一律不加 */
+.hero h1, .hero h1 *, .page-head h1, .section h2, .section-head h2, .wallet-total strong, .reward b, .price-flow { text-shadow: none !important; }
+
+/* ===================================================================
+   3D 卡片傾斜（扭蛋機大卡片與彈出視窗不傾斜）
+   =================================================================== */
+:is(.strip-card, .scenario, .item-card, .wallet-top):not(:where(dialog *)) {
+  transform: perspective(1600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2, .8, .2, 1); touch-action: pan-y; }
+:is(.strip-card, .scenario, .item-card, .wallet-top).tilting:not(:where(dialog *)) {
+  transition: transform .08s linear; z-index: 3;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.22), transparent 45%), var(--crystal); }
+.strip-card:not(:where(dialog *)) {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+.strip-card.tilting:not(:where(dialog *)) {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.03);
+}
+.item-card > div, .item-card h3 { transform-style: preserve-3d; }
+.item-card h3:has(> .mark) {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.item-card h3 > .mark {
+  flex: none;
+  inline-size: 1.2em;
+  text-align: center;
+  font-size: 1.05em;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.strip-card, .scenario, .item-card, .wallet-top) { transform: none !important; }
+  .backdrop .facets, .backdrop .flow path, .backdrop .spark { animation: none; }
+}
+
+/* 頁首金狐圖示的外緣淡入稜鏡背景，品牌文字維持一行。 */
+.brand-icon {
+  --fox-edge: radial-gradient(circle closest-side, #000 79%, transparent 98%);
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  object-fit: contain;
+  -webkit-mask-image: var(--fox-edge);
+  mask-image: var(--fox-edge);
+}
+.brand strong, .brand small { white-space: nowrap; }
+@media (max-width: 660px) { .brand-icon { width: 36px; height: 36px; } }
+.task-dialog #dialog-title:focus { outline: none; }
+
+/* 抽到任務與回報視窗共用水晶卡片 */
+dialog.task-dialog {
+  --c: #c08cff;
+  color: var(--ink);
+  border: 1px solid #a881e5;
+  background: radial-gradient(ellipse at top left, #463068 0%, transparent 38%), linear-gradient(165deg, #25183e, #120d22);
+  box-shadow: inset 0 0 24px #ad76ff24, 0 16px 48px #070410b3;
+  overscroll-behavior: contain;
+  max-height: min(calc(100dvh - 32px), 775px);
+}
+dialog.task-dialog::backdrop {
+  background: #0d0a1c;
+}
+dialog.task-dialog .modal-head > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
+}
+dialog.task-dialog .modal-head h2 {
+  order: -1;
+  margin-block: 0;
+}
+dialog.task-dialog .modal-head .tag {
+  padding: 3px 7px;
+}
+dialog.task-dialog :is(.guide, input, textarea) {
+  background: #1b132d;
+  border: 1px solid #715791;
+}
+@media (max-width: 660px) {
+  dialog.task-dialog .actions > .primary { flex-basis: 100%; }
+}
+
+/* 已完成的任務、回報與示範券風格共用同一組外框。 */
+dialog:has(.reward, :is([data-action="confirm-redeem"], [data-action="complete"], [data-action="use"], [data-action="confirm-use"], form[data-form="report"] .btn[type="submit"])),
+body:has(.wallet-page) dialog:has(.modal-head .tag.mute):not(:has(.actions)) {
+  --c: #b28de8;
+  --dialog-rim: linear-gradient(125deg, #7ad9ea, #a58be3 38%, #d084d8 75%, #85ccdf);
+  border: 1px solid transparent;
+  background: linear-gradient(160deg, #261940, #141024) padding-box, var(--dialog-rim) border-box;
+  box-shadow: 0 18px 56px #070410ab;
+}
+:is(dialog:has(.reward, :is([data-action="confirm-redeem"], [data-action="complete"], [data-action="use"], [data-action="confirm-use"], form[data-form="report"] .btn[type="submit"])),
+body:has(.wallet-page) dialog:has(.modal-head .tag.mute):not(:has(.actions))) #dialog-title:focus { outline: none; }
+:is(dialog:has(.reward, :is([data-action="confirm-redeem"], [data-action="complete"], [data-action="use"], [data-action="confirm-use"], form[data-form="report"] .btn[type="submit"])),
+body:has(.wallet-page) dialog:has(.modal-head .tag.mute):not(:has(.actions))) .modal-head > div { min-width: 0; }
+dialog:has(:is([data-action="confirm-redeem"], [data-action="complete"], [data-action="use"], [data-action="confirm-use"], form[data-form="report"] .btn[type="submit"])) .tag.gold { border-color: #b68b48; }
+
+dialog [data-action="confirm-redeem"] { --action-fill: #e9c779; }
+dialog [data-action="complete"] { --action-fill: #87d9c7; }
+dialog form[data-form="report"] .btn[type="submit"] { --action-fill: #91c9f6; }
+dialog :is([data-action="use"], [data-action="confirm-use"]) { --action-fill: #eea9a2; }
+
+dialog .btn:is([data-action="confirm-redeem"], [data-action="complete"], [data-action="use"], [data-action="confirm-use"], form[data-form="report"] .btn[type="submit"]):not(:disabled) {
+  background: var(--action-fill);
+  border-color: color-mix(in srgb, var(--action-fill), white 32%);
+  color: #170f24;
+  box-shadow: none;
+}
+dialog:has(:is([data-action="confirm-redeem"], [data-action="complete"], [data-action="use"], [data-action="confirm-use"], form[data-form="report"] .btn[type="submit"])) .btn.secondary:focus-visible {
+  background: #352444;
+  border-color: #b791e2;
+}
+@media (hover: hover) {
+  dialog .btn:is([data-action="confirm-redeem"], [data-action="complete"], [data-action="use"], [data-action="confirm-use"], form[data-form="report"] .btn[type="submit"]):not(:disabled):hover {
+    background: color-mix(in srgb, var(--action-fill), white 22%);
+  }
+  dialog:has(:is([data-action="confirm-redeem"], [data-action="complete"], [data-action="use"], [data-action="confirm-use"], form[data-form="report"] .btn[type="submit"])) .btn.secondary:hover { background: #352444; }
+}
+
+/* 頁首標籤：任務冰藍、錢包琥珀金、成果青綠。 */
+body:has(.nav [data-view="missions"][aria-current="page"]) {
+  --kicker-fill: #192b40;
+  --kicker-rim: #9ac8eb;
+}
+
+body:has(.nav [data-view="wallet"][aria-current="page"]) {
+  --kicker-fill: #3b2b16;
+  --kicker-rim: #efbd64;
+}
+
+body:has(.nav [data-view="results"][aria-current="page"]) {
+  --kicker-fill: #152f30;
+  --kicker-rim: #79c7b8;
+}
+
+.page-head > .kicker {
+  background: var(--kicker-fill, var(--glass-hi));
+  border-color: var(--kicker-rim, var(--glass-line));
+  color: #fff7eb;
+  text-shadow: none;
+}
+
+/* 獎勵裝飾跟著內容捲動。 */
+dialog .reward {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 0 0 12px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #71599180;
+  min-width: 0;
+}
+
+dialog .reward::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -18px;
+  inset-inline-end: 0;
+  z-index: -1;
+  width: min(38%, 205px);
+  aspect-ratio: 200 / 92;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 92'%3E%3Cdefs%3E%3ClinearGradient id='arc'%3E%3Cstop stop-color='%23ffc66d' stop-opacity='0'/%3E%3Cstop offset='.48' stop-color='%23ffd287' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23ffc66d' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23arc)' stroke-linecap='round'%3E%3Cpath d='M5 27C63 -7 146 0 195 37' stroke-width='6' opacity='.22'/%3E%3Cpath d='M5 27C63 -7 146 0 195 37' stroke-width='1.5'/%3E%3C/g%3E%3Cg fill='%23ffda8b'%3E%3Cpath d='M35 38Q36 48 46 49Q36 50 35 60Q34 50 24 49Q34 48 35 38Z'/%3E%3Cpath d='M18 60Q19 66 25 67Q19 68 18 74Q17 68 11 67Q17 66 18 60Z' opacity='.72'/%3E%3Cpath d='M55 26Q56 31 61 32Q56 33 55 38Q54 33 49 32Q54 31 55 26Z' opacity='.7'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* 沿用首頁金狐，水平翻轉讓牠面向獎勵。 */
+dialog .reward::after {
+  content: "";
+  width: clamp(66px, 19vw, 132px);
+  aspect-ratio: 1;
+  background:
+    url("../img/mascot/lucky-fox-draw.png") no-repeat left center / 200% 100%,
+    radial-gradient(ellipse at center, #f7b65b99, transparent 69%) center 100% / 100% 14% no-repeat;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+
+dialog .reward b {
+  font-size: clamp(20px, 5.5vw, 39px);
+  color: #ffd874;
+  -webkit-text-fill-color: currentColor;
+  background: none;
+  animation: none;
+  overflow-wrap: anywhere;
+}
+
+dialog .reward small { font-size: var(--fs-14); }
+
+dialog:has(.reward) .modal > .section + .section {
+  border-top: 1px solid #71599180;
+  padding-top: 16px;
+}
+
+dialog:has(.reward) .modal > .section > .report-block {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0;
+}
+
+dialog:has(.reward) .btn[data-action="save-story"] { border-color: #bb85e8; }
+
+@media (max-width: 360px) {
+  dialog .reward { column-gap: 8px; }
+  dialog .reward .coin { width: 25px; height: 25px; }
+}
+
+@media (forced-colors: active) {
+  dialog:has(.reward, :is([data-action="confirm-redeem"], [data-action="complete"], [data-action="use"], [data-action="confirm-use"], form[data-form="report"] .btn[type="submit"])),
+  body:has(.wallet-page) dialog:has(.modal-head .tag.mute):not(:has(.actions)) { border-color: CanvasText; }
+  dialog .reward::before { display: none; }
+}
